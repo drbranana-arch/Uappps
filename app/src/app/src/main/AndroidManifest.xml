@@ -1,0 +1,91 @@
+
+package com.drbranana.uapps
+
+import android.app.Activity
+import android.os.Bundle
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.*
+import android.view.ViewGroup
+
+class MainActivity : Activity() {
+
+    private lateinit var display: TextView
+    private lateinit var browser: WebView
+    private var input = ""
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        showCalculator()
+    }
+
+    private fun showCalculator() {
+        val layout = LinearLayout(this)
+        layout.orientation = LinearLayout.VERTICAL
+        layout.setPadding(20, 40, 20, 20)
+
+        display = TextView(this)
+        display.text = "0"
+        display.textSize = 36f
+        display.setPadding(10, 30, 10, 30)
+
+        layout.addView(display)
+
+        val keys = arrayOf(
+            arrayOf("7", "8", "9", "/"),
+            arrayOf("4", "5", "6", "*"),
+            arrayOf("1", "2", "3", "-"),
+            arrayOf("C", "0", "=", "+")
+        )
+
+        for (row in keys) {
+            val rowLayout = LinearLayout(this)
+
+            for (key in row) {
+                val button = Button(this)
+                button.text = key
+
+                button.layoutParams = LinearLayout.LayoutParams(
+                    0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    1f
+                )
+
+                button.setOnClickListener {
+                    handleKey(key)
+                }
+
+                rowLayout.addView(button)
+            }
+
+            layout.addView(rowLayout)
+        }
+
+        setContentView(layout)
+    }
+
+    private fun handleKey(key: String) {
+        if (key == "C") {
+            input = ""
+        } else if (key == "=") {
+            if (input == "7632") {
+                openBrowser()
+                return
+            }
+        } else {
+            input += key
+        }
+
+        display.text = if (input.isEmpty()) "0" else input
+    }
+
+    private fun openBrowser() {
+        browser = WebView(this)
+        browser.webViewClient = WebViewClient()
+        browser.settings.javaScriptEnabled = true
+        browser.loadUrl("https://www.google.com")
+
+        setContentView(browser)
+    }
+}
